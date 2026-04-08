@@ -1,0 +1,174 @@
+import java.util.Scanner;
+import java.util.ArrayList;
+ 
+class Grade {
+    static String institution = "Government Arts College, Hosur";
+ 
+    String calculateGrade(double percentage) {
+        if (percentage >= 90)      return "O  (Outstanding)";
+        else if (percentage >= 75) return "A+ (Excellent)";
+        else if (percentage >= 60) return "A  (Good)";
+        else if (percentage >= 50) return "B  (Average)";
+        else if (percentage >= 40) return "C  (Pass)";
+        else                       return "F  (Fail)";
+    }
+ 
+    void displayResult(String name) {
+        System.out.println("Result for: " + name);
+    }
+ 
+    void displayResult(String name, String grade) {
+        System.out.println("Result for: " + name + " | Grade: " + grade);
+    }
+}
+ 
+class Student extends Grade {
+    private String studentName;
+    private int    rollNumber;
+    private final  String department;
+ 
+    Student() {
+        this.studentName = "Unknown";
+        this.rollNumber  = 0;
+        this.department  = "General";
+    }
+ 
+    Student(String studentName, int rollNumber, String department) {
+        this.studentName = studentName;
+        this.rollNumber  = rollNumber;
+        this.department  = department;
+    }
+ 
+    String getName()       { return studentName; }
+    int    getRollNumber() { return rollNumber;   }
+    String getDepartment() { return department;   }
+}
+ 
+class Marks extends Student {
+    private int tamil, english, maths, science, socialScience;
+ 
+    Marks(String studentName, int rollNumber, String department,
+          int tamil, int english, int maths, int science, int socialScience) {
+        super(studentName, rollNumber, department);
+        this.tamil         = tamil;
+        this.english       = english;
+        this.maths         = maths;
+        this.science       = science;
+        this.socialScience = socialScience;
+    }
+ 
+    int    getTotalMarks() { return tamil + english + maths + science + socialScience; }
+    double getPercentage() { return (getTotalMarks() / 500.0) * 100; }
+ 
+    boolean isPass() {
+        return tamil >= 35 && english >= 35 && maths >= 35
+            && science >= 35 && socialScience >= 35;
+    }
+ 
+    private String subjectStatus(int mark) { return mark >= 35 ? "Pass" : "FAIL"; }
+ 
+    void displayMarkSheet() {
+        System.out.println("\n==========================================");
+        System.out.println("         STUDENT MARK SHEET");
+        System.out.println("==========================================");
+        System.out.println("Institution : " + Grade.institution);
+        System.out.println("Name        : " + getName());
+        System.out.println("Roll No     : " + getRollNumber());
+        System.out.println("Department  : " + getDepartment());
+        System.out.println("------------------------------------------");
+        System.out.printf("Tamil            : %3d / 100  %s%n", tamil,         subjectStatus(tamil));
+        System.out.printf("English          : %3d / 100  %s%n", english,       subjectStatus(english));
+        System.out.printf("Mathematics      : %3d / 100  %s%n", maths,         subjectStatus(maths));
+        System.out.printf("Science          : %3d / 100  %s%n", science,       subjectStatus(science));
+        System.out.printf("Social Science   : %3d / 100  %s%n", socialScience, subjectStatus(socialScience));
+        System.out.println("------------------------------------------");
+        System.out.printf("Total       : %d / 500%n",   getTotalMarks());
+        System.out.printf("Percentage  : %.2f%%%n",      getPercentage());
+        System.out.println("Grade       : " + calculateGrade(getPercentage()));
+        System.out.println("Result      : " + (isPass() ? "PASS" : "FAIL"));
+        System.out.println("==========================================");
+    }
+}
+ 
+public class StudentResult {
+ 
+    static ArrayList<Marks> database = new ArrayList<>();
+ 
+    static void loadDatabase() {
+        database.add(new Marks("Arun Kumar",    101, "Computer Science", 88, 76, 95, 82, 79));
+        database.add(new Marks("Priya Lakshmi", 102, "Computer Science", 72, 68, 30, 65, 58));
+        database.add(new Marks("Karthik Raja",  103, "Commerce",         45, 50, 55, 48, 42));
+        database.add(new Marks("Sneha Devi",    104, "Commerce",         91, 88, 76, 84, 90));
+        database.add(new Marks("Manoj Selvam",  105, "Mathematics",      60, 55, 98, 70, 63));
+    }
+ 
+    static Marks findByRollNumber(int rollNo) {
+        for (Marks m : database) {
+            if (m.getRollNumber() == rollNo) return m;
+        }
+        return null;
+    }
+ 
+    static void addStudent(Scanner sc) {
+        System.out.print("Enter Student Name   : "); String name = sc.nextLine();
+        System.out.print("Enter Roll Number    : "); int roll = sc.nextInt();
+        if (findByRollNumber(roll) != null) {
+            System.out.println("Roll number already exists!"); sc.nextLine(); return;
+        }
+        sc.nextLine();
+        System.out.print("Enter Department     : "); String dept = sc.nextLine();
+        System.out.print("Tamil          : "); int t  = sc.nextInt();
+        System.out.print("English        : "); int e  = sc.nextInt();
+        System.out.print("Mathematics    : "); int m  = sc.nextInt();
+        System.out.print("Science        : "); int s  = sc.nextInt();
+        System.out.print("Social Science : "); int ss = sc.nextInt();
+        sc.nextLine();
+        database.add(new Marks(name, roll, dept, t, e, m, s, ss));
+        System.out.println("Student record added successfully!");
+    }
+ 
+    static void showAllStudents() {
+        System.out.println("\n------ ALL STUDENTS SUMMARY ------");
+        for (Marks m : database) {
+            System.out.printf("%-5d %-18s %5.2f%%  %s%n",
+                m.getRollNumber(), m.getName(),
+                m.getPercentage(), m.isPass() ? "PASS" : "FAIL");
+        }
+    }
+ 
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        loadDatabase();
+        boolean running = true;
+ 
+        while (running) {
+            System.out.println("\n===== STUDENT RESULT SYSTEM =====");
+            System.out.println("1. Search by Roll Number");
+            System.out.println("2. Add new student");
+            System.out.println("3. View all students");
+            System.out.println("4. Exit");
+            System.out.print("Choice: ");
+            int choice = sc.nextInt(); sc.nextLine();
+ 
+            switch (choice) {
+                case 1:
+                    System.out.print("Enter Roll Number: ");
+                    int roll = sc.nextInt(); sc.nextLine();
+                    Marks found = findByRollNumber(roll);
+                    if (found != null) {
+                        found.displayMarkSheet();
+                        found.displayResult(found.getName(),
+                            found.calculateGrade(found.getPercentage()));
+                    } else {
+                        System.out.println("No student found with Roll No: " + roll);
+                    }
+                    break;
+                case 2: addStudent(sc);      break;
+                case 3: showAllStudents();   break;
+                case 4: running = false;     break;
+                default: System.out.println("Invalid choice.");
+            }
+        }
+        sc.close();
+    }
+}
